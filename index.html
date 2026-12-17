@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado CRP-05 | Agente Administrativo (FGV)</title>
+    <!-- Carregamento do Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração do Tailwind para suportar Dark Mode por classe e fonte Inter -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Transições suaves para troca de tema e expansão da explicação */
+        body { font-family: 'Inter', sans-serif; }
+        .explanation-enter {
+            animation: slideDown 0.25s ease-out forwards;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Scrollbar discreta */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+    <!-- Cabeçalho Fixo -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-800/90 backdrop-blur border-b border-slate-200 dark:border-slate-700">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+                <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold shadow-sm">
+                    CRP
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight text-slate-900 dark:text-white">Simulado CRP-05</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Agente Administrativo • Banca FGV</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openJsonModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg bg-brand-50 text-brand-700 hover:bg-brand-100 dark:bg-brand-900/40 dark:text-brand-100 dark:hover:bg-brand-900/60 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                    <span class="hidden sm:inline">Adicionar Questões (JSON)</span>
+                    <span class="sm:hidden">JSON</span>
+                </button>
+
+                <button onclick="toggleTheme()" aria-label="Alternar tema" class="p-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600 transition">
+                    <!-- Ícone Sol (visível no dark mode) -->
+                    <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <!-- Ícone Lua (visível no light mode) -->
+                    <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+
+        <!-- Painel de Estatísticas -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-sm mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Seu Desempenho Geral</h2>
+                <button onclick="openResetModal()" class="text-xs font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300 underline underline-offset-2 transition">
+                    Zerar Progresso
+                </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3 border border-slate-100 dark:border-slate-700/60">
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Respondidas</p>
+                    <p id="stat-total" class="text-2xl font-bold text-slate-900 dark:text-white mt-0.5">0</p>
+                </div>
+                <div class="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3 border border-emerald-100 dark:border-emerald-800/40">
+                    <p class="text-xs text-emerald-700 dark:text-emerald-400">Acertos</p>
+                    <p id="stat-correct" class="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">0</p>
+                </div>
+                <div class="bg-rose-50 dark:bg-rose-900/20 rounded-xl p-3 border border-rose-100 dark:border-rose-800/40">
+                    <p class="text-xs text-rose-700 dark:text-rose-400">Erros</p>
+                    <p id="stat-wrong" class="text-2xl font-bold text-rose-700 dark:text-rose-400 mt-0.5">0</p>
+                </div>
+                <div class="bg-brand-50 dark:bg-brand-900/20 rounded-xl p-3 border border-brand-100 dark:border-brand-800/40">
+                    <p class="text-xs text-brand-700 dark:text-brand-300">Aproveitamento</p>
+                    <p id="stat-percent" class="text-2xl font-bold text-brand-700 dark:text-brand-300 mt-0.5">0%</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1: Tela Inicial (Disciplinas) -->
+        <section id="home-view" class="space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Escolha uma Disciplina</h2>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                    Prova: 28/02/2027 • 60 questões
+                </span>
+            </div>
+
+            <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Cards gerados via JavaScript -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: Modo de Questões -->
+        <section id="quiz-view" class="hidden space-y-4">
+            <!-- Barra superior da disciplina -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <button onclick="goHome()" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    Voltar às disciplinas
+                </button>
+                <div class="flex items-center gap-2">
+                    <span id="quiz-subject-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-200">
+                        Disciplina
+                    </span>
+                    <span id="quiz-progress" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">
+                        Questão 1 de 3
+                    </span>
+                </div>
+            </div>
+
+            <!-- Barra de progresso visual -->
+            <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-brand-600 transition-all duration-300" style="width: 33%"></div>
+            </div>
+
+            <!-- Card da Questão -->
+            <article class="bg-white dark:bg-slate-800 rounded-2xl p-5 sm:p-7 border border-slate-200 dark:border-slate-700 shadow-sm space-y-5">
+                <!-- Metadados -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700">
+                    <span id="question-topic" class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">
+                        Tópico
+                    </span>
+                    <span id="question-id" class="text-xs text-slate-400 dark:text-slate-500">
+                        ID: #1
+                    </span>
+                </div>
+
+                <!-- Texto de Apoio (Opcional) -->
+                <div id="question-support-text" class="hidden bg-slate-50 dark:bg-slate-900/70 border-l-4 border-brand-500 p-4 rounded-r-xl text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300 italic">
+                </div>
+
+                <!-- Enunciado -->
+                <div id="question-statement" class="text-base sm:text-lg font-medium leading-relaxed text-slate-900 dark:text-slate-100">
+                </div>
+
+                <!-- Alternativas A-E -->
+                <div id="options-container" class="space-y-2.5 pt-1">
+                    <!-- Alternativas inseridas via JS -->
+                </div>
+
+                <!-- Área de Ação e Feedback -->
+                <div class="pt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-700">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button id="btn-submit" onclick="submitAnswer()" disabled class="px-6 py-2.5 rounded-xl font-semibold text-sm bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                            Responder
+                        </button>
+
+                        <!-- Botão Destacado "Ver Explicação" (aparece após responder) -->
+                        <button id="btn-toggle-explanation" onclick="toggleExplanation()" class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm bg-amber-500 text-white hover:bg-amber-600 transition shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span id="btn-explanation-text">Ver Explicação</span>
+                        </button>
+                    </div>
+
+                    <div id="answer-feedback-badge" class="hidden text-sm font-semibold px-3 py-1.5 rounded-lg"></div>
+                </div>
+
+                <!-- Card de Explicação (inicialmente recolhido) -->
+                <div id="explanation-card" class="hidden explanation-enter bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-xl p-4 sm:p-5 space-y-2">
+                    <div class="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold text-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                        Gabarito Comentado (Padrão FGV)
+                    </div>
+                    <div id="explanation-content" class="text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line"></div>
+                </div>
+            </article>
+
+            <!-- Navegação Anterior / Próxima -->
+            <div class="flex items-center justify-between pt-2 pb-8">
+                <button id="btn-prev" onclick="prevQuestion()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    Anterior
+                </button>
+                <button id="btn-next" onclick="nextQuestion()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                    Próxima
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        Foco no Edital nº 01/2026 • CRP-05 (RJ) • Progresso salvo automaticamente neste dispositivo.
+    </footer>
+
+    <!-- Modal: Adicionar Questões via JSON -->
+    <div id="json-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-2xl w-full p-5 sm:p-6 border border-slate-200 dark:border-slate-700 shadow-xl space-y-4 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white">Adicionar Questões (JSON)</h3>
+                <button onclick="closeJsonModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                Cole abaixo um array JSON com novas questões. Elas serão salvas no <code>localStorage</code> do seu navegador. Disciplinas válidas: <code>portugues</code>, <code>legislacao</code>, <code>raciocinio</code> ou <code>especificos</code>.
+            </p>
+            <textarea id="json-input" rows="8" placeholder='[
+  {
+    "subject": "especificos",
+    "topic": "Arquivologia",
+    "supportText": "",
+    "statement": "Enunciado da questão...",
+    "options": ["Alt A", "Alt B", "Alt C", "Alt D", "Alt E"],
+    "correctIndex": 0,
+    "explanation": "Explicação detalhada..."
+  }
+]' class="w-full flex-1 font-mono text-xs p-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+            <div id="json-feedback" class="hidden text-xs font-medium p-2.5 rounded-lg"></div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeJsonModal()" class="px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700 transition">Cancelar</button>
+                <button onclick="importJsonQuestions()" class="px-4 py-2 text-sm font-semibold rounded-lg bg-brand-600 text-white hover:bg-brand-700 transition">Importar Questões</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Confirmar Reset de Progresso -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full p-6 border border-slate-200 dark:border-slate-700 shadow-xl space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Zerar progresso?</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+                Isso apagará todas as suas respostas, acertos e erros salvos. As questões customizadas que você adicionou via JSON serão mantidas.
+            </p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700 transition">Cancelar</button>
+                <button onclick="confirmResetProgress()" class="px-4 py-2 text-sm font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-700 transition">Sim, zerar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Definição das 4 disciplinas exatas do edital CRP-05 (Agente Administrativo)
+        const SUBJECTS = [
+            {
+                id: 'portugues',
+                name: 'Língua Portuguesa',
+                weight: 15,
+                desc: 'Interpretação de texto, coesão, coerência, sintaxe, pontuação e reescrita no padrão FGV.',
+                color: 'bg-blue-500'
+            },
+            {
+                id: 'legislacao',
+                name: 'Legislação Institucional e Ética',
+                weight: 10,
+                desc: 'Lei nº 5.766/71, Lei nº 4.119/62, Código de Ética (Res. CFP 010/05) e Estatutos.',
+                color: 'bg-indigo-500'
+            },
+            {
+                id: 'raciocinio',
+                name: 'Raciocínio Lógico',
+                weight: 5,
+                desc: 'Proposições, negação, equivalências, conjuntos, porcentagem e proporcionalidade.',
+                color: 'bg-purple-500'
+            },
+            {
+                id: 'especificos',
+                name: 'Conhecimentos Específicos',
+                weight: 30,
+                desc: 'Administração (PODC), Arquivologia, Protocolo, Redação Oficial e Lei nº 14.133/2021.',
+                color: 'bg-teal-500'
+            }
+        ];
+
+        // Banco Inicial de 12 Questões inéditas no estilo FGV
+        const INITIAL_QUESTIONS = [
+            // --- LÍNGUA PORTUGUESA (3 questões) ---
+            {
+                id: 'PT-01',
+                subject: 'portugues',
+                topic: 'Interpretação e Compreensão de Texto',
+                supportText: '“A burocracia nasceu como um antídoto contra o favoritismo e a arbitrariedade. Ao submeter decisões a regras impessoais e escritas, buscou-se proteger o interesse coletivo. O problema ocorre quando o procedimento deixa de ser um meio para garantir a isonomia e se transforma em um fim em si mesmo, engessando a entrega do serviço público.”',
+                statement: 'Com base na argumentação apresentada no texto, infere-se corretamente que:',
+                options: [
+                    'a burocracia foi concebida originalmente com o objetivo de dificultar o acesso do cidadão aos serviços públicos.',
+                    'a impessoalidade e o registro escrito são incompatíveis com a proteção do interesse coletivo.',
+                    'a distorção da burocracia acontece quando o rigor procedimental supera a sua finalidade de servir ao público.',
+                    'o favoritismo na Administração Pública é um mal menor quando comparado à lentidão causada pelos procedimentos escritos.',
+                    'a extinção completa das normas administrativas é a única forma de garantir a eficiência no setor público.'
+                ],
+                correctIndex: 2,
+                explanation: 'CORRETA: C.\nO texto afirma que o problema ocorre "quando o procedimento deixa de ser um meio [...] e se transforma em um fim em si mesmo, engessando a entrega do serviço público". Isso equivale a dizer que a distorção acontece quando o rigor procedimental supera sua finalidade.\n\nPor que as demais estão erradas?\n• A) Falsa. Ela nasceu como "antídoto contra o favoritismo".\n• B) Falsa. O texto diz exatamente o oposto: regras impessoais e escritas buscaram proteger o interesse coletivo.\n• D) Falsa. Não há essa comparação ou preferência no texto.\n• E) Falsa. Extrapolação radical; o texto não defende a extinção das normas.'
+            },
+            {
+                id: 'PT-02',
+                subject: 'portugues',
+                topic: 'Reescrita, Coesão e Conjunções',
+                supportText: '',
+                statement: 'Considere o período: “Embora o servidor tenha cumprido todas as metas mensais, o relatório final ainda não foi homologado pela diretoria.”\nAssinale a alternativa que reescreve o período mantendo seu sentido original e a correção gramatical.',
+                options: [
+                    'O servidor cumpriu todas as metas mensais, portanto o relatório final ainda não foi homologado pela diretoria.',
+                    'Conquanto o servidor tenha cumprido todas as metas mensais, o relatório final ainda não foi homologado pela diretoria.',
+                    'Visto que o servidor cumpriu todas as metas mensais, o relatório final ainda não foi homologado pela diretoria.',
+                    'À medida que o servidor cumpre todas as metas mensais, o relatório final ainda não é homologado pela diretoria.',
+                    'O servidor cumpriu todas as metas mensais, pois o relatório final ainda não foi homologado pela diretoria.'
+                ],
+                correctIndex: 1,
+                explanation: 'CORRETA: B.\nA conjunção "Embora" introduz uma oração subordinada adverbial concessiva (ideia de oposição/contraste). "Conquanto" é uma conjunção concessiva equivalente e clássica nas provas da FGV.\n\nPor que as demais estão erradas?\n• A) "Portanto" indica conclusão.\n• C) "Visto que" indica causa.\n• D) "À medida que" indica proporcionalidade.\n• E) "Pois" (antes da oração explicativa) indica explicação ou causa.'
+            },
+            {
+                id: 'PT-03',
+                subject: 'portugues',
+                topic: 'Pontuação e Sintaxe',
+                supportText: '',
+                statement: 'A vírgula foi empregada exatamente para separar um adjunto adverbial deslocado na frase:',
+                options: [
+                    'Os agentes administrativos, os psicólogos e os conselheiros participaram da assembleia.',
+                    'Com muito esforço e dedicação, a equipe concluiu o inventário antes do prazo.',
+                    'A nova resolução, que entrou em vigor ontem, altera os procedimentos de cadastro.',
+                    'Estudem com atenção, candidatos, porque o edital da FGV exige interpretação rigorosa.',
+                    'O setor de protocolo recebeu os documentos; a diretoria, os relatórios financeiros.'
+                ],
+                correctIndex: 1,
+                explanation: 'CORRETA: B.\n"Com muito esforço e dedicação" é um adjunto adverbial de modo deslocado para o início da frase (a ordem direta seria: "A equipe concluiu o inventário com muito esforço e dedicação antes do prazo").\n\nPor que as demais estão erradas?\n• A) Separa termos de uma enumeração (sujeito composto).\n• C) Isola uma oração subordinada adjetiva explicativa.\n• D) Isola um vocativo ("candidatos").\n• E) Indica a elipse (omissão) do verbo "recebeu" (zeugma).'
+            },
+
+            // --- LEGISLAÇÃO INSTITUCIONAL E ÉTICA (3 questões) ---
+            {
+                id: 'LE-01',
+                subject: 'legislacao',
+                topic: 'Lei nº 5.766/1971 (Sistema Conselhos)',
+                supportText: '',
+                statement: 'Nos termos da Lei Federal nº 5.766/1971, que cria o Conselho Federal e os Conselhos Regionais de Psicologia, a natureza jurídica desses órgãos e a sua finalidade precípua são, respectivamente:',
+                options: [
+                    'fundações públicas de direito privado; promover a assistência social gratuita aos profissionais inscritos.',
+                    'autarquias dotadas de personalidade jurídica de direito público; orientar, disciplinar e fiscalizar o exercício da profissão de psicólogo.',
+                    'empresas públicas federais; atuar como sindicato na negociação de pisos salariais da categoria.',
+                    'associações civis sem fins lucrativos; ofertar cursos obrigatórios de pós-graduação e residência.',
+                    'órgãos integrantes da administração direta do Ministério do Trabalho; emitir diplomas universitários.'
+                ],
+                correctIndex: 1,
+                explanation: 'CORRETA: B.\nConforme a Lei nº 5.766/1971 (art. 1º e seguintes), o CFP e os CRPs constituem em seu conjunto uma autarquia, com personalidade jurídica de direito público, autonomia administrativa e financeira, destinada a orientar, disciplinar e fiscalizar o exercício da profissão de psicólogo.\n\nPor que as demais estão erradas?\n• A, C e D) Atribuem natureza jurídica errada (fundações, empresas públicas ou associações civis) e confundem finalidade fiscalizatória com papel sindical ou assistencial.\n• E) Os Conselhos integram a Administração Pública Indireta (autarquias federais especiais), e não a direta.'
+            },
+            {
+                id: 'LE-02',
+                subject: 'legislacao',
+                topic: 'Código de Ética Profissional do Psicólogo (Res. CFP nº 010/2005)',
+                supportText: '',
+                statement: 'De acordo com o Código de Ética Profissional do Psicólogo (Resolução CFP nº 010/2005), no que tange ao sigilo profissional, é correto afirmar que:',
+                options: [
+                    'o sigilo é absoluto e não pode ser quebrado em nenhuma hipótese, mesmo diante de risco à vida.',
+                    'o psicólogo poderá decidir pela quebra de sigilo em situações de conflito entre o sigilo e os princípios fundamentais do Código, buscando o menor prejuízo.',
+                    'ao atender crianças ou adolescentes, o psicólogo deve repassar integralmente o conteúdo das sessões aos responsáveis legais, sempre que solicitado.',
+                    'as informações obtidas em atendimento podem ser compartilhadas livremente em redes sociais, desde que sem o nome completo do paciente.',
+                    'em caso de extinção do serviço ou falecimento do psicólogo, o sigilo dos prontuários deixa de existir automaticamente.'
+                ],
+                correctIndex: 1,
+                explanation: 'CORRETA: B.\nO art. 10 do Código de Ética estabelece que nas situações em que se configure conflito entre as exigências decorrentes do disposto no art. 9º (sigilo) e as afirmações dos princípios fundamentais do Código, o psicólogo poderá decidir pela quebra de sigilo, baseando sua decisão na busca do menor prejuízo.\n\nPor que as demais estão erradas?\n• A) O sigilo não é absoluto (exceção do art. 10).\n• C) No atendimento de não responsáveis (art. 13), deve-se comunicar apenas o estritamente essencial para promover medidas em benefício da pessoa.\n• D) É vedada a exposição de casos que possam ferir o sigilo ou a dignidade da profissão.\n• E) O dever de sigilo permanece mesmo após o encerramento do trabalho ou em arquivamento.'
+            },
+            {
+                id: 'LE-03',
+                subject: 'legislacao',
+                topic: 'Lei nº 4.119/1962 e Estatutos (ECA / Pessoa Idosa)',
+                supportText: '',
+                statement: 'Considerando o Estatuto da Criança e do Adolescente (Lei nº 8.069/1990) e o Estatuto da Pessoa Idosa (Lei nº 10.741/2003), diante de casos de suspeita ou confirmação de maus-tratos ou violência contra criança, adolescente ou pessoa idosa, o profissional e a instituição devem:',
+                options: [
+                    'aguardar a confirmação judicial definitiva antes de realizar qualquer comunicação às autoridades.',
+                    'manter sigilo absoluto, pois a comunicação violaria a privacidade da família.',
+                    'realizar a comunicação obrigatória à autoridade competente (como o Conselho Tutelar, nos casos de ECA), sem prejuízo de outras providências legais.',
+                    'registrar a ocorrência apenas em arquivo interno confidencial, sem envolver órgãos externos.',
+                    'comunicar o fato exclusivamente ao agressor para que ele possa corrigir sua conduta.'
+                ],
+                correctIndex: 2,
+                explanation: 'CORRETA: C.\nTanto o ECA (art. 13 e art. 245) quanto o Estatuto da Pessoa Idosa (art. 19) determinam a obrigatoriedade de comunicação às autoridades competentes (Conselho Tutelar no ECA; autoridade policial, Ministério Público ou Conselhos no caso da pessoa idosa) diante de suspeita ou confirmação de violência/maus-tratos.\n\nPor que as demais estão erradas?\n• A, B, D e E) Todas contrariam o dever legal de notificação compulsória e proteção integral previstos nos dois estatutos.'
+            },
+
+            // --- RACIOCÍNIO LÓGICO (3 questões) ---
+            {
+                id: 'RL-01',
+                subject: 'raciocinio',
+                topic: 'Equivalência e Negação Lógica',
+                supportText: '',
+                statement: 'A negação lógica da proposição “Se o edital for publicado hoje, então as inscrições serão abertas amanhã” é corretamente expressa por:',
+                options: [
+                    'Se o edital não for publicado hoje, então as inscrições não serão abertas amanhã.',
+                    'O edital será publicado hoje e as inscrições não serão abertas amanhã.',
+                    'O edital não será publicado hoje ou as inscrições serão abertas amanhã.',
+                    'As inscrições não serão abertas amanhã se o edital não for publicado hoje.',
+                    'O edital não será publicado hoje e as inscrições não serão abertas amanhã.'
+                ],
+                correctIndex: 1,
+                explanation: 'CORRETA: B.\nA negação de uma condicional (P → Q) usa a famosa regra do "MANÉ": MAntém a primeira E NEga a segunda (P ∧ ~Q).\nLogo: "O edital é/será publicado hoje E as inscrições NÃO serão abertas amanhã."\n\nPor que as demais estão erradas?\n• A) Não se nega condicional mantendo o "se... então".\n• C) Isso é uma EQUIVALÊNCIA lógica da condicional (~P ∨ Q), e não a sua negação (pegadinha clássica da FGV!).\n• D e E) Fórmulas incorretas para negação de condicional.'
+            },
+            {
+                id: 'RL-02',
+                subject: 'raciocinio',
+                topic: 'Conjuntos e Porcentagem',
+                supportText: '',
+                statement: 'Em um setor administrativo com 80 servidores, sabe-se que 50 dominam o uso de planilhas eletrônicas, 40 dominam o sistema de protocolo digital e 10 não dominam nenhuma dessas duas ferramentas. O número de servidores que dominam AMBAS as ferramentas é:',
+                options: [
+                    '10',
+                    '15',
+                    '20',
+                    '25',
+                    '30'
+                ],
+                correctIndex: 2,
+                explanation: 'CORRETA: C (20).\nTotal de servidores = 80.\nSe 10 não dominam nenhuma, então 80 - 10 = 70 dominam pelo menos uma das ferramentas.\nUsando a fórmula da união de conjuntos: n(A ∪ B) = n(A) + n(B) - n(A ∩ B)\n70 = 50 + 40 - X\n70 = 90 - X\nX = 90 - 70 = 20.\n\nPor que as demais estão erradas?\n• Erros comuns: esquecer de subtrair os 10 que não dominam nenhuma (o que daria 10) ou somar errado.'
+            },
+            {
+                id: 'RL-03',
+                subject: 'raciocinio',
+                topic: 'Proporcionalidade Direta e Inversa',
+                supportText: '',
+                statement: 'Em uma subsede do CRP-05, 6 agentes administrativos igualmente eficientes arquivam 120 processos em 4 horas de trabalho. Mantendo o mesmo ritmo de produtividade, em quanto tempo 4 agentes arquivariam 160 processos?',
+                options: [
+                    '6 horas.',
+                    '7 horas.',
+                    '8 horas.',
+                    '9 horas.',
+                    '10 horas.'
+                ],
+                correctIndex: 2,
+                explanation: 'CORRETA: C (8 horas).\nRegra de três composta:\nTempo (h) = 4 × (6/4) [inversamente proporcional ao nº de agentes] × (160/120) [diretamente proporcional ao nº de processos]\nTempo = 4 × 1,5 × (4/3)\nTempo = 6 × (4/3) = 24 / 3 = 8 horas.\n\nDica rápida FGV: se 6 agentes fazem 120 em 4h, então 1 agente faz 20 processos em 4h (5 processos por hora). Assim, 4 agentes fazem 20 processos por hora. Para 160 processos: 160 / 20 = 8 horas.'
+            },
+
+            // --- CONHECIMENTOS ESPECÍFICOS - AGENTE ADMINISTRATIVO (3 questões) ---
+            {
+                id: 'CE-01',
+                subject: 'especificos',
+                topic: 'Noções de Administração (PODC / Eficiência vs. Eficácia)',
+                supportText: '',
+                statement: 'Um Agente Administrativo do CRP-05 reduziu drasticamente o consumo de papel e o tempo gasto para registrar pedidos de inscrição profissional, porém, ao final do mês, não atingiu a meta de atender a todos os pedidos protocolados no prazo estipulado. Segundo a teoria da Administração, a atuação desse agente foi:',
+                options: [
+                    'eficaz, mas não eficiente.',
+                    'eficiente, mas não eficaz.',
+                    'efetiva, mas não eficiente.',
+                    'eficaz e efetiva simultaneamente.',
+                    'nem eficiente, nem eficaz.'
+                ],
+                correctIndex: 1,
+                explanation: 'CORRETA: B.\n• Eficiência = foco nos MEIOS (fazer certo as coisas, otimizar recursos, reduzir custos/tempo/papel).\n• Eficácia = foco nos FINS/RESULTADOS (atingir a meta estabelecida).\nComo ele reduziu recursos e tempo, foi EFICIENTE; como não atingiu a meta do prazo, NÃO foi EFICAZ.\n\nPor que as demais estão erradas?\n• A) Inverte os conceitos.\n• C e D) Efetividade diz respeito ao impacto positivo/transformação real na sociedade.'
+            },
+            {
+                id: 'CE-02',
+                subject: 'especificos',
+                topic: 'Arquivologia e Protocolo',
+                supportText: '',
+                statement: 'Em relação aos métodos de arquivamento e às rotinas de protocolo, assinale a opção correta quando um órgão precisa organizar dossiês de profissionais inscritos diretamente pelo nome completo de cada pessoa, sem depender de consulta a um índice auxiliar.',
+                options: [
+                    'Trata-se do método alfabético, que é um método direto.',
+                    'Trata-se do método numérico simples, que é um método direto.',
+                    'Trata-se do método ideográfico por assunto, que é um método indireto.',
+                    'Trata-se do método alfabético, que é um método indireto.',
+                    'Trata-se do método numérico-cronológico, que é um método direto.'
+                ],
+                correctIndex: 0,
+                explanation: 'CORRETA: A.\nNa Arquivologia, o método alfabético é o mais simples e é classificado como um método DIRETO, pois a busca do documento é feita diretamente no arquivo, sem a necessidade de recorrer a um índice ou código auxiliar.\n\nPor que as demais estão erradas?\n• B e E) Métodos numéricos (simples ou cronológico) são INDIRETOS, pois exigem consulta prévia a um índice alfabético para descobrir o número da pasta.\n• C e D) Classificação incorreta do método alfabético.'
+            },
+            {
+                id: 'CE-03',
+                subject: 'especificos',
+                topic: 'Licitações e Contratos (Lei nº 14.133/2021)',
+                supportText: '',
+                statement: 'De acordo com a Nova Lei de Licitações e Contratos Administrativos (Lei nº 14.133/2021), para a contratação de bens e serviços comuns cujos padrões de desempenho e qualidade possam ser objetivamente definidos pelo edital, a modalidade de licitação obrigatória é:',
+                options: [
+                    'Concorrência.',
+                    'Tomada de Preços.',
+                    'Pregão.',
+                    'Convite.',
+                    'Diálogo Competitivo.'
+                ],
+                correctIndex: 2,
+                explanation: 'CORRETA: C.\nA Lei nº 14.133/2021 (art. 29) estabelece que o PREGÃO é a modalidade obrigatória para aquisição de bens e serviços comuns, podendo adotar o critério de julgamento de menor preço ou maior desconto.\n\nPor que as demais estão erradas?\n• A) Concorrência é utilizada para bens e serviços especiais e obras/serviços comuns e especiais de engenharia.\n• B e D) Tomada de Preços e Convite foram EXTINTAS pela Nova Lei nº 14.133/2021 (pegadinha clássica da FGV!).\n• E) Diálogo Competitivo destina-se a contratações complexas/inovadoras.'
+            }
+        ];
+
+        // Chaves do localStorage
+        const STORAGE_KEYS = {
+            THEME: 'crp05_theme',
+            PROGRESS: 'crp05_progress',
+            CUSTOM_QUESTIONS: 'crp05_custom_questions'
+        };
+
+        // Estado da Aplicação
+        let allQuestions = [];
+        let userProgress = {}; // { [questionId]: { selectedIndex: number, isCorrect: boolean } }
+        let currentSubject = null;
+        let currentSubjectQuestions = [];
+        let currentIndex = 0;
+        let pendingSelection = null;
+        let explanationVisible = false;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            loadData();
+            updateStats();
+            renderHome();
+        });
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+            applyTheme(isDark);
+        }
+
+        function applyTheme(isDark) {
+            const html = document.documentElement;
+            const sun = document.getElementById('icon-sun');
+            const moon = document.getElementById('icon-moon');
+            if (isDark) {
+                html.classList.add('dark');
+                sun.classList.remove('hidden');
+                moon.classList.add('hidden');
+            } else {
+                html.classList.remove('dark');
+                sun.classList.add('hidden');
+                moon.classList.remove('hidden');
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = !document.documentElement.classList.contains('dark');
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            applyTheme(isDark);
+        }
+
+        function loadData() {
+            try {
+                const savedProgress = localStorage.getItem(STORAGE_KEYS.PROGRESS);
+                userProgress = savedProgress ? JSON.parse(savedProgress) : {};
+            } catch (e) {
+                userProgress = {};
+            }
+
+            let customQuestions = [];
+            try {
+                const savedCustom = localStorage.getItem(STORAGE_KEYS.CUSTOM_QUESTIONS);
+                customQuestions = savedCustom ? JSON.parse(savedCustom) : [];
+            } catch (e) {
+                customQuestions = [];
+            }
+
+            allQuestions = [...INITIAL_QUESTIONS, ...customQuestions];
+        }
+
+        function saveProgress() {
+            localStorage.setItem(STORAGE_KEYS.PROGRESS, JSON.stringify(userProgress));
+            updateStats();
+        }
+
+        function updateStats() {
+            const entries = Object.values(userProgress);
+            const total = entries.length;
+            const correct = entries.filter(e => e.isCorrect).length;
+            const wrong = total - correct;
+            const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-correct').textContent = correct;
+            document.getElementById('stat-wrong').textContent = wrong;
+            document.getElementById('stat-percent').textContent = `${percent}%`;
+        }
+
+        function renderHome() {
+            const grid = document.getElementById('subjects-grid');
+            grid.innerHTML = '';
+
+            SUBJECTS.forEach(subj => {
+                const subjQuestions = allQuestions.filter(q => q.subject === subj.id);
+                const answered = subjQuestions.filter(q => userProgress[q.id]).length;
+                const correct = subjQuestions.filter(q => userProgress[q.id]?.isCorrect).length;
+                const total = subjQuestions.length;
+                const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+
+                const card = document.createElement('button');
+                card.className = 'text-left bg-white dark:bg-slate-800 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 hover:border-brand-500 dark:hover:border-brand-400 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4 group';
+                card.onclick = () => startSubject(subj.id);
+
+                card.innerHTML = `
+                    <div class="space-y-2 w-full">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-2 text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                                <span class="w-2 h-2 rounded-full ${subj.color}"></span>
+                                Peso: ${subj.weight} questões na prova
+                            </span>
+                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${total} no banco</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">
+                            ${subj.name}
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                            ${subj.desc}
+                        </p>
+                    </div>
+                    <div class="w-full space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-700/60">
+                        <div class="flex justify-between text-xs font-medium text-slate-600 dark:text-slate-300">
+                            <span>Progresso: ${answered}/${total} (${pct}%)</span>
+                            <span class="text-emerald-600 dark:text-emerald-400">${correct} acertos</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full ${subj.color} transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function goHome() {
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('home-view').classList.remove('hidden');
+            renderHome();
+        }
+
+        function startSubject(subjectId) {
+            currentSubject = SUBJECTS.find(s => s.id === subjectId);
+            currentSubjectQuestions = allQuestions.filter(q => q.subject === subjectId);
+            currentIndex = 0;
+
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            document.getElementById('quiz-subject-badge').textContent = currentSubject.name;
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            if (!currentSubjectQuestions.length) return;
+
+            const q = currentSubjectQuestions[currentIndex];
+            const saved = userProgress[q.id];
+            pendingSelection = saved ? saved.selectedIndex : null;
+            explanationVisible = false;
+
+            // Indicadores
+            const total = currentSubjectQuestions.length;
+            document.getElementById('quiz-progress').textContent = `Questão ${currentIndex + 1} de ${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('question-topic').textContent = q.topic;
+            document.getElementById('question-id').textContent = `ID: ${q.id}`;
+
+            // Texto de apoio
+            const supportEl = document.getElementById('question-support-text');
+            if (q.supportText && q.supportText.trim() !== '') {
+                supportEl.textContent = q.supportText;
+                supportEl.classList.remove('hidden');
+            } else {
+                supportEl.classList.add('hidden');
+            }
+
+            // Enunciado
+            document.getElementById('question-statement').textContent = q.statement;
+
+            // Alternativas
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.index = idx;
+
+                let baseClasses = 'w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-start gap-3 ';
+
+                if (saved) {
+                    // Já respondida
+                    btn.disabled = true;
+                    if (idx === q.correctIndex) {
+                        baseClasses += 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/25 text-emerald-900 dark:text-emerald-100';
+                    } else if (idx === saved.selectedIndex && !saved.isCorrect) {
+                        baseClasses += 'border-rose-500 bg-rose-50 dark:bg-rose-900/25 text-rose-900 dark:text-rose-100';
+                    } else {
+                        baseClasses += 'border-slate-200 dark:border-slate-700 opacity-60';
+                    }
+                } else {
+                    // Ainda não respondida
+                    if (pendingSelection === idx) {
+                        baseClasses += 'border-brand-500 bg-brand-50 dark:bg-brand-900/30 text-slate-900 dark:text-white';
+                    } else {
+                        baseClasses += 'border-slate-200 dark:border-slate-700 hover:border-brand-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700/40';
+                    }
+                    btn.onclick = () => selectOption(idx);
+                }
+
+                btn.className = baseClasses;
+                btn.innerHTML = `
+                    <span class="flex-shrink-0 w-7 h-7 rounded-lg font-bold text-xs flex items-center justify-center ${
+                        saved && idx === q.correctIndex
+                            ? 'bg-emerald-600 text-white'
+                            : saved && idx === saved.selectedIndex && !saved.isCorrect
+                            ? 'bg-rose-600 text-white'
+                            : 'bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                    }">${letters[idx]}</span>
+                    <span class="text-sm sm:text-[15px] leading-relaxed pt-0.5">${optText}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            // Botões de ação
+            const btnSubmit = document.getElementById('btn-submit');
+            const btnExp = document.getElementById('btn-toggle-explanation');
+            const expCard = document.getElementById('explanation-card');
+            const feedbackBadge = document.getElementById('answer-feedback-badge');
+
+            expCard.classList.add('hidden');
+            document.getElementById('btn-explanation-text').textContent = 'Ver Explicação';
+
+            if (saved) {
+                btnSubmit.classList.add('hidden');
+                btnExp.classList.remove('hidden');
+                feedbackBadge.classList.remove('hidden');
+                if (saved.isCorrect) {
+                    feedbackBadge.textContent = '✓ Você acertou!';
+                    feedbackBadge.className = 'text-sm font-semibold px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+                } else {
+                    feedbackBadge.textContent = `✗ Você errou (Gabarito: ${letters[q.correctIndex]})`;
+                    feedbackBadge.className = 'text-sm font-semibold px-3 py-1.5 rounded-lg bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300';
+                }
+                document.getElementById('explanation-content').textContent = q.explanation;
+            } else {
+                btnSubmit.classList.remove('hidden');
+                btnSubmit.disabled = pendingSelection === null;
+                btnExp.classList.add('hidden');
+                feedbackBadge.classList.add('hidden');
+            }
+
+            // Navegação
+            document.getElementById('btn-prev').disabled = currentIndex === 0;
+            document.getElementById('btn-next').disabled = currentIndex === total - 1;
+        }
+
+        function selectOption(index) {
+            pendingSelection = index;
+            renderQuestion();
+        }
+
+        function submitAnswer() {
+            if (pendingSelection === null) return;
+            const q = currentSubjectQuestions[currentIndex];
+            const isCorrect = pendingSelection === q.correctIndex;
+
+            userProgress[q.id] = {
+                selectedIndex: pendingSelection,
+                isCorrect
+            };
+            saveProgress();
+            renderQuestion();
+        }
+
+        function toggleExplanation() {
+            explanationVisible = !explanationVisible;
+            const expCard = document.getElementById('explanation-card');
+            const btnText = document.getElementById('btn-explanation-text');
+            if (explanationVisible) {
+                expCard.classList.remove('hidden');
+                btnText.textContent = 'Ocultar Explicação';
+            } else {
+                expCard.classList.add('hidden');
+                btnText.textContent = 'Ver Explicação';
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < currentSubjectQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        // Modal JSON
+        function openJsonModal() {
+            document.getElementById('json-feedback').classList.add('hidden');
+            document.getElementById('json-modal').classList.remove('hidden');
+            document.getElementById('json-modal').classList.add('flex');
+        }
+
+        function closeJsonModal() {
+            document.getElementById('json-modal').classList.add('hidden');
+            document.getElementById('json-modal').classList.remove('flex');
+        }
+
+        function importJsonQuestions() {
+            const raw = document.getElementById('json-input').value.trim();
+            const feedback = document.getElementById('json-feedback');
+            feedback.classList.remove('hidden');
+
+            try {
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    throw new Error('O JSON precisa ser uma lista (array) com pelo menos 1 questão.');
+                }
+
+                const validSubjects = SUBJECTS.map(s => s.id);
+                const formatted = parsed.map((q, idx) => {
+                    if (!validSubjects.includes(q.subject)) {
+                        throw new Error(`Questão ${idx + 1}: "subject" inválido. Use: ${validSubjects.join(', ')}.`);
+                    }
+                    if (!q.statement || !Array.isArray(q.options) || q.options.length !== 5) {
+                        throw new Error(`Questão ${idx + 1}: precisa ter "statement" e exatamente 5 "options".`);
+                    }
+                    if (typeof q.correctIndex !== 'number' || q.correctIndex < 0 || q.correctIndex > 4) {
+                        throw new Error(`Questão ${idx + 1}: "correctIndex" deve ser um número de 0 a 4.`);
+                    }
+                    return {
+                        id: q.id || `CUSTOM-${Date.now()}-${idx}`,
+                        subject: q.subject,
+                        topic: q.topic || 'Geral',
+                        supportText: q.supportText || '',
+                        statement: q.statement,
+                        options: q.options,
+                        correctIndex: q.correctIndex,
+                        explanation: q.explanation || 'Sem explicação cadastrada.'
+                    };
+                });
+
+                const existingCustom = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_QUESTIONS) || '[]');
+                const updatedCustom = [...existingCustom, ...formatted];
+                localStorage.setItem(STORAGE_KEYS.CUSTOM_QUESTIONS, JSON.stringify(updatedCustom));
+
+                loadData();
+                renderHome();
+                if (!document.getElementById('quiz-view').classList.contains('hidden') && currentSubject) {
+                    currentSubjectQuestions = allQuestions.filter(q => q.subject === currentSubject.id);
+                    renderQuestion();
+                }
+
+                feedback.className = 'text-xs font-medium p-2.5 rounded-lg bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+                feedback.textContent = `${formatted.length} questão(ões) adicionada(s) com sucesso!`;
+                document.getElementById('json-input').value = '';
+            } catch (err) {
+                feedback.className = 'text-xs font-medium p-2.5 rounded-lg bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300';
+                feedback.textContent = `Erro: ${err.message}`;
+            }
+        }
+
+        // Modal Reset
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+            document.getElementById('reset-modal').classList.add('flex');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+            document.getElementById('reset-modal').classList.remove('flex');
+        }
+
+        function confirmResetProgress() {
+            userProgress = {};
+            saveProgress();
+            closeResetModal();
+            if (!document.getElementById('quiz-view').classList.contains('hidden')) {
+                renderQuestion();
+            } else {
+                renderHome();
+            }
+        }
+    </script>
+</body>
+</html>
